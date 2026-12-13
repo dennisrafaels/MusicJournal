@@ -1,0 +1,114 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "MusicJournal API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Check whether Express is running",
+        "responses": {
+          "200": {
+            "description": "Server is running",
+            "content": {
+              "application/json": {
+                "example": { "status": "ok" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "summary": "Register a user",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": ["username", "password", "displayName"],
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "description": "Nonblank and at most 72 UTF-8 bytes."
+                  },
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "User registered",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "SUCCESS",
+                  "message": "Registration successful",
+                  "data": {
+                    "userId": 1,
+                    "username": "test_user",
+                    "displayName": "JOHN"
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "INVALID_REQUEST" },
+          "409": { "description": "USERNAME_ALREADY_EXISTS" },
+          "500": { "description": "INTERNAL_SERVER_ERROR" }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "summary": "Log in with a username and password",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": ["username", "password"],
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50
+                  },
+                  "password": { "type": "string", "format": "password" }
+                }
+              }
+            },
+            "application/json": {
+              "example": {
+                "username": "test_user",
+                "password": "1234"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Login successful" },
+          "400": { "description": "INVALID_REQUEST" },
+          "401": { "description": "INVALID_CREDENTIALS" },
+          "500": { "description": "INTERNAL_SERVER_ERROR" }
+        }
+      }
+    }
+  }
+}

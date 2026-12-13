@@ -1,5 +1,4 @@
-const path = require('node:path');
-require('dotenv').config({ path: path.join(__dirname, '.env'), quiet: true });
+require('./src/config/env');
 
 const app = require('./src/app');
 const port = process.env.PORT || 3000;
