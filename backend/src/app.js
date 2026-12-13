@@ -1,5 +1,6 @@
 const path = require('node:path');
 const express = require('express');
+const cors = require('cors');
 const swaggerUi = require('swagger-ui-express');
 const openapi = require('./openapi.json');
 const authRoutes = require('./routes/auth.routes');
@@ -7,6 +8,11 @@ const healthRoutes = require('./routes/health');
 
 
 const app = express();
+
+app.use('/api', cors({
+  origin: process.env.FRONTEND_ORIGIN || false,
+}));
+
 
 app.use('/api/auth', authRoutes);
 app.use('/api/health', healthRoutes);
