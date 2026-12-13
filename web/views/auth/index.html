@@ -1,16 +1,65 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Authentication | MusicJournal</title>
-  <link rel="stylesheet" href="../../assets/css/main.css">
-</head>
-<body>
-  <main>
-    <a href="../../">MusicJournal</a>
-    <h1>Authentication</h1>
-    <p>This module is a placeholder.</p>
-  </main>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Authentication | MusicJournal</title>
+    <link rel="stylesheet" href="../../assets/css/main.css" />
+  </head>
+  <body>
+    <main>
+      <a href="../../">MusicJournal</a>
+      <h1>Authentication</h1>
+      <form id="login-form">
+        <label>
+          Username
+          <input name="username" autocomplete="username" required />
+        </label>
+
+        <label>
+          Password
+          <input
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+          />
+        </label>
+
+        <button type="submit">Log in</button>
+      </form>
+
+      <p id="login-result" role="status"></p>
+
+      <script type="module">
+        import { apiRequest } from "../../services/api.js";
+
+        const form = document.querySelector("#login-form");
+        const result = document.querySelector("#login-result");
+
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const fields = new FormData(form);
+          result.textContent = "Signing in…";
+
+          try {
+            const { data } = await apiRequest("auth/login", {
+              method: "POST",
+              body: {
+                username: fields.get("username"),
+                password: fields.get("password"),
+              },
+            });
+
+            result.textContent = `Welcome, ${data.displayName}!`;
+          } catch (error) {
+            result.textContent =
+              error.status === 401
+                ? "Invalid username or password."
+                : "Login failed. Please try again.";
+          }
+        });
+      </script>
+    </main>
+  </body>
 </html>

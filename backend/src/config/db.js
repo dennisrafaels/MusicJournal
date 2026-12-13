@@ -13,4 +13,5 @@ module.exports = mysql.createPool({
   database: process.env.DB_NAME || 'musicjournal',
   user: process.env.DB_USER || 'musicjournal_user',
   password,
+  serverPublicKey: process.env.DB_SERVER_PUBLIC_KEY,
 });
