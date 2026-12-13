@@ -4,6 +4,12 @@
     "title": "MusicJournal API",
     "version": "0.1.0"
   },
+  "servers": [
+    {
+      "url": "https://musicjournal-production.up.railway.app",
+      "description": "MusicJournal API on Railway"
+    }
+  ],
   "paths": {
     "/api/health": {
       "get": {
@@ -20,12 +26,6 @@
         }
       }
     },
-    "servers": [
-      {
-        "url": "https://musicjournal-production.up.railway.app",
-        "description": "MusicJournal API on Railway"
-      }
-    ],
     "/api/auth/register": {
       "post": {
         "summary": "Register a user",
