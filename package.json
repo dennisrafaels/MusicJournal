@@ -1,0 +1,17 @@
+{
+  "name": "music-journal-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Integrated MusicJournal frontend (React/Vite/Electron) and backend (Express/MySQL).",
+  "scripts": {
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build",
+    "preview:frontend": "npm --prefix frontend run preview",
+    "electron:dev": "npm --prefix frontend run electron:dev",
+    "electron:start": "npm --prefix frontend run electron:start",
+    "dev:backend": "npm --prefix backend run dev",
+    "start:backend": "npm --prefix backend start",
+    "db:check": "npm --prefix backend run db:check",
+    "install:all": "npm --prefix frontend install && npm --prefix backend install"
+  }
+}
