@@ -1,11 +1,19 @@
 const express = require("express");
-const { create, listByAlbum, update } = require("../controllers/review.controller");
+const {
+  create,
+  listByAlbum,
+  listByUser,
+  update,
+  remove,
+} = require("../controllers/review.controller");
 
 const router = express.Router();
 
 router.post("/albums/:albumId/reviews", express.json(), create);
 router.get("/albums/:albumId/reviews", listByAlbum);
 router.put("/reviews/:reviewId", express.json(), update);
+router.get("/users/:userId/reviews", listByUser);
+router.delete("/reviews/:reviewId", remove);
 
 router.use((error, _req, res, _next) => {
   if (error.type === "entity.parse.failed") {

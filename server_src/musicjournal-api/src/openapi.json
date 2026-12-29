@@ -510,6 +510,70 @@
       }
     },
 
+    "/api/users/{userId}/reviews": {
+      "get": {
+        "tags": ["Reviews"],
+        "summary": "List a user's album reviews",
+        "description": "Returns reviews newest first. An unknown user ID or a user with no reviews returns an empty array and a reviewCount of zero.",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "MusicJournal user ID returned by registration or login.",
+            "schema": { "type": "integer", "minimum": 1 },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User reviews retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["code", "message", "data"],
+                  "properties": {
+                    "code": { "type": "string", "enum": ["SUCCESS"] },
+                    "message": {
+                      "type": "string",
+                      "example": "User reviews retrieved successfully"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": ["reviews", "reviewCount"],
+                      "properties": {
+                        "reviews": {
+                          "type": "array",
+                          "items": { "$ref": "#/components/schemas/Review" }
+                        },
+                        "reviewCount": { "type": "integer", "minimum": 0 }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST — invalid user ID.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewError" }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_SERVER_ERROR — unable to retrieve user reviews.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewError" }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/reviews/{reviewId}": {
       "put": {
         "tags": ["Reviews"],
@@ -612,6 +676,86 @@
           },
           "500": {
             "description": "INTERNAL_SERVER_ERROR — unable to update the review.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewError" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Reviews"],
+        "summary": "Delete an album review",
+        "description": "Permanently deletes the review when the supplied userId matches the stored owner. The caller supplies this ID and the backend cannot verify the caller's identity.",
+        "parameters": [
+          {
+            "name": "reviewId",
+            "in": "path",
+            "required": true,
+            "description": "ID of the review to delete.",
+            "schema": { "type": "integer", "minimum": 1 }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "description": "User ID of the review owner.",
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Review deleted successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["code", "message", "data"],
+                  "properties": {
+                    "code": { "type": "string", "enum": ["SUCCESS"] },
+                    "message": {
+                      "type": "string",
+                      "example": "Review deleted successfully"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": ["reviewId"],
+                      "properties": {
+                        "reviewId": { "type": "integer", "minimum": 1 }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST — invalid review ID or missing, repeated, or invalid user ID.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewError" }
+              }
+            }
+          },
+          "403": {
+            "description": "REVIEW_OWNER_MISMATCH — the supplied user ID differs from the stored owner ID.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewError" }
+              }
+            }
+          },
+          "404": {
+            "description": "REVIEW_NOT_FOUND — the review does not exist.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewError" }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_SERVER_ERROR — unable to delete the review.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/ReviewError" }

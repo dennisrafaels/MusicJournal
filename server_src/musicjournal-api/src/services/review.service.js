@@ -12,10 +12,34 @@ function validateAlbumId(albumId) {
   }
 }
 
-function validateReview({ userId, rating, review }) {
-  if (!Number.isSafeInteger(userId) || userId < 1) {
-    throw reviewError("INVALID_REQUEST", "Provide a positive integer userId.");
+function validateId(value, field) {
+  if (!Number.isSafeInteger(value) || value < 1) {
+    throw reviewError(
+      "INVALID_REQUEST",
+      `Provide a positive integer ${field}.`,
+    );
   }
+}
+
+async function findOwnedReview(reviewId, userId) {
+  const existing = await reviewRepository.findReviewById(reviewId);
+
+  if (!existing) {
+    throw reviewError("REVIEW_NOT_FOUND", "Review not found.");
+  }
+
+  if (existing.userId !== userId) {
+    throw reviewError(
+      "REVIEW_OWNER_MISMATCH",
+      "The user does not own this review.",
+    );
+  }
+
+  return existing;
+}
+
+function validateReview({ userId, rating, review }) {
+  validateId(userId, "userId");
 
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
     throw reviewError(
@@ -67,12 +91,7 @@ async function getAlbumReviews(albumId) {
 }
 
 async function updateReview({ reviewId, userId, rating, review }) {
-  if (!Number.isSafeInteger(reviewId) || reviewId < 1) {
-    throw reviewError(
-      "INVALID_REQUEST",
-      "Provide a positive integer reviewId.",
-    );
-  }
+  validateId(userId, "userId");
 
   const fields = validateReview({ userId, rating, review });
   const existing = await reviewRepository.findReviewById(reviewId);
@@ -102,4 +121,33 @@ async function updateReview({ reviewId, userId, rating, review }) {
   return updated;
 }
 
-module.exports = { createReview, getAlbumReviews, updateReview };
+async function getUserReviews(userId) {
+  validateId(userId, "userId");
+  return reviewRepository.findReviewsByUserId(userId);
+}
+
+async function deleteReview({ reviewId, userId }) {
+  validateId(reviewId, "reviewId");
+  validateId(userId, "userId");
+
+  await findOwnedReview(reviewId, userId);
+
+  const affectedRows = await reviewRepository.deleteReview({
+    reviewId,
+    userId,
+  });
+
+  if (affectedRows === 0) {
+    throw reviewError("REVIEW_NOT_FOUND", "Review not found.");
+  }
+
+  return { reviewId };
+}
+
+module.exports = {
+  createReview,
+  getAlbumReviews,
+  getUserReviews,
+  updateReview,
+  deleteReview,
+};

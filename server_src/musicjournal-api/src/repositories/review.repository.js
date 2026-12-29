@@ -72,9 +72,43 @@ async function updateReview({ reviewId, userId, rating, review }) {
   return result.affectedRows;
 }
 
+async function findReviewsByUserId(userId) {
+  const pool = require('../config/db');
+  const [rows] = await pool.execute(
+    `SELECT
+       r.id AS reviewId,
+       r.user_id AS userId,
+       u.display_name AS displayName,
+       r.spotify_album_id AS albumId,
+       r.rating,
+       r.review,
+       r.created_at AS createdAt,
+       r.updated_at AS updatedAt
+     FROM reviews AS r
+     JOIN users AS u ON u.id = r.user_id
+     WHERE r.user_id = ?
+     ORDER BY r.created_at DESC, r.id DESC`,
+    [userId],
+  );
+
+  return { reviews: rows, reviewCount: rows.length };
+}
+
+async function deleteReview({ reviewId, userId }) {
+  const pool = require('../config/db');
+  const [result] = await pool.execute(
+    'DELETE FROM reviews WHERE id = ? AND user_id = ?',
+    [reviewId, userId],
+  );
+
+  return result.affectedRows;
+}
+
 module.exports = {
   createReview,
   findReviewsByAlbumId,
+  findReviewsByUserId,
   findReviewById,
   updateReview,
+  deleteReview,
 };
