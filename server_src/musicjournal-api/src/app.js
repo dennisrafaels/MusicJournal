@@ -7,6 +7,7 @@ const openapi = require('./openapi.json');
 const albumRoutes = require('./routes/album.routes');
 const authRoutes = require('./routes/auth.routes');
 const healthRoutes = require('./routes/health');
+const reviewRoutes = require('./routes/review.routes');
 
 
 const app = express();
@@ -19,6 +20,8 @@ app.use('/api', cors({
 app.use('/api/auth', authRoutes);
 app.use('/api/albums', albumRoutes);
 app.use('/api/health', healthRoutes);
+app.use('/api', reviewRoutes);
+
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'API endpoint not found' });
 });

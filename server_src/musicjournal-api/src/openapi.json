@@ -1,0 +1,941 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "MusicJournal API",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "The Express server serving this Swagger UI"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Health",
+      "description": "Server health monitoring"
+    },
+    {
+      "name": "Authentication",
+      "description": "User registration and authentication"
+    },
+    {
+      "name": "Spotify Integration",
+      "description": "Music catalog search and retrieval"
+    },
+    {
+      "name": "Reviews",
+      "description": "Album reviews and ratings written by MusicJournal users."
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": ["Health"],
+        "summary": "Check whether Express is running",
+        "responses": {
+          "200": {
+            "description": "Server is running",
+            "content": {
+              "application/json": {
+                "example": { "status": "ok" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Register a user",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": ["username", "password", "displayName"],
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "description": "Nonblank and at most 72 UTF-8 bytes."
+                  },
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "User registered",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "SUCCESS",
+                  "message": "Registration successful",
+                  "data": {
+                    "userId": 1,
+                    "username": "test_user",
+                    "displayName": "JOHN"
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "INVALID_REQUEST" },
+          "409": { "description": "USERNAME_ALREADY_EXISTS" },
+          "500": { "description": "INTERNAL_SERVER_ERROR" }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Log in with a username and password",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": ["username", "password"],
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50
+                  },
+                  "password": { "type": "string", "format": "password" }
+                }
+              }
+            },
+            "application/json": {
+              "example": {
+                "username": "test_user",
+                "password": "1234"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Login successful" },
+          "400": { "description": "INVALID_REQUEST" },
+          "401": { "description": "INVALID_CREDENTIALS" },
+          "500": { "description": "INTERNAL_SERVER_ERROR" }
+        }
+      }
+    },
+    "/api/albums/search": {
+      "get": {
+        "tags": ["Spotify Integration"],
+        "summary": "Search the Taiwan Spotify catalog and return albums",
+        "description": "",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "Nonblank search keyword. Surrounding whitespace is trimmed.",
+            "schema": { "type": "string", "minLength": 1, "pattern": "\\S" },
+            "example": "Dijon"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "all uses a general keyword to search albums. album filters by album name. artist filters albums by artist name.",
+            "schema": {
+              "type": "string",
+              "enum": ["all", "album", "artist"],
+              "default": "all"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Maximum albums returned and Spotify page size per result type.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "default": 10
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Starting position in each Spotify result type. offset + limit must be at most 1000.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Search successful. An empty albums array means this page had no matching album IDs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["code", "message", "data"],
+                  "properties": {
+                    "code": { "type": "string", "enum": ["SUCCESS"] },
+                    "message": {
+                      "type": "string",
+                      "example": "Album search successful"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": ["albums", "limit", "offset"],
+                      "properties": {
+                        "albums": {
+                          "type": "array",
+                          "maxItems": 10,
+                          "items": { "$ref": "#/components/schemas/Album" }
+                        },
+                        "limit": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10
+                        },
+                        "offset": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 999
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST — missing, blank, repeated, unknown or invalid search parameters.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AlbumError" }
+              }
+            }
+          },
+          "429": {
+            "description": "SPOTIFY_RATE_LIMITED — Spotify rate limit reached.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when supplied by Spotify.",
+                "schema": { "type": "integer", "minimum": 0 }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AlbumError" }
+              }
+            }
+          },
+          "502": {
+            "description": "SPOTIFY_ERROR — Spotify request, network, or response failure.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AlbumError" }
+              }
+            }
+          },
+          "503": {
+            "description": "SPOTIFY_UNAVAILABLE — Spotify configuration or authentication failure.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AlbumError" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/api/albums/{albumId}": {
+      "get": {
+        "tags": ["Spotify Integration"],
+        "summary": "Get album details and the complete tracklist",
+        "description": "Retrieves an album from the Taiwan Spotify catalog. MusicJournal fetches all track pages and preserves Spotify's order across discs. This endpoint accepts no query parameters.",
+        "parameters": [
+          {
+            "name": "albumId",
+            "in": "path",
+            "required": true,
+            "description": "The 22-character Spotify album ID. The example is Absolutely by Dijon.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9]{22}$"
+            },
+            "example": "4E691gbRgo2Zb6ToII2DWO"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Album details retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["code", "message", "data"],
+                  "properties": {
+                    "code": { "type": "string", "enum": ["SUCCESS"] },
+                    "message": {
+                      "type": "string",
+                      "example": "Album details retrieved successfully"
+                    },
+                    "data": { "$ref": "#/components/schemas/AlbumDetails" }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST — malformed album ID or unsupported query parameters.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AlbumError" }
+              }
+            }
+          },
+          "404": {
+            "description": "ALBUM_NOT_FOUND — Spotify could not find the album.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AlbumError" },
+                "example": {
+                  "code": "ALBUM_NOT_FOUND",
+                  "message": "Album not found.",
+                  "data": null
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "SPOTIFY_RATE_LIMITED — Spotify rate limit reached.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when supplied by Spotify.",
+                "schema": { "type": "integer", "minimum": 0 }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AlbumError" }
+              }
+            }
+          },
+          "502": {
+            "description": "SPOTIFY_ERROR — Spotify request failed, response was malformed, or the tracklist was incomplete.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AlbumError" }
+              }
+            }
+          },
+          "503": {
+            "description": "SPOTIFY_UNAVAILABLE — Spotify configuration or access failure.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AlbumError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/albums/{albumId}/reviews": {
+      "parameters": [
+        {
+          "name": "albumId",
+          "in": "path",
+          "required": true,
+          "description": "The 22-character Spotify album ID.",
+          "schema": { "type": "string", "pattern": "^[A-Za-z0-9]{22}$" },
+          "example": "4E691gbRgo2Zb6ToII2DWO"
+        }
+      ],
+      "get": {
+        "tags": ["Reviews"],
+        "summary": "Get album reviews, average rating, and review count",
+        "description": "Returns reviews newest first. When the album has no reviews, averageRating is null and reviewCount is zero.",
+        "responses": {
+          "200": {
+            "description": "Album reviews retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["code", "message", "data"],
+                  "properties": {
+                    "code": { "type": "string", "enum": ["SUCCESS"] },
+                    "message": {
+                      "type": "string",
+                      "example": "Album reviews retrieved successfully"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": ["reviews", "averageRating", "reviewCount"],
+                      "properties": {
+                        "reviews": {
+                          "type": "array",
+                          "items": { "$ref": "#/components/schemas/Review" }
+                        },
+                        "averageRating": {
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 5,
+                          "nullable": true
+                        },
+                        "reviewCount": { "type": "integer", "minimum": 0 }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST — malformed Spotify album ID.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewError" }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_SERVER_ERROR — unable to retrieve reviews.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewError" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Reviews"],
+        "summary": "Create an album review",
+        "description": "Each user can review an album once. The backend currently accepts a userId supplied by the client and cannot verify the caller's identity.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ReviewInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Review created successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["code", "message", "data"],
+                  "properties": {
+                    "code": { "type": "string", "enum": ["SUCCESS"] },
+                    "message": {
+                      "type": "string",
+                      "example": "Review created successfully"
+                    },
+                    "data": {
+                      "allOf": [
+                        { "$ref": "#/components/schemas/ReviewInput" },
+                        {
+                          "type": "object",
+                          "required": ["reviewId", "albumId"],
+                          "properties": {
+                            "reviewId": { "type": "integer", "example": 1 },
+                            "albumId": {
+                              "type": "string",
+                              "example": "4E691gbRgo2Zb6ToII2DWO"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST — invalid album ID, user ID, rating, review text, or JSON body.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewError" }
+              }
+            }
+          },
+          "404": {
+            "description": "USER_NOT_FOUND — the supplied user ID does not exist.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewError" }
+              }
+            }
+          },
+          "409": {
+            "description": "REVIEW_ALREADY_EXISTS — this user already reviewed the album.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewError" }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_SERVER_ERROR — unable to create the review.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewError" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/api/users/{userId}/reviews": {
+      "get": {
+        "tags": ["Reviews"],
+        "summary": "List a user's album reviews",
+        "description": "Returns reviews newest first. An unknown user ID or a user with no reviews returns an empty array and a reviewCount of zero.",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "MusicJournal user ID returned by registration or login.",
+            "schema": { "type": "integer", "minimum": 1 },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User reviews retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["code", "message", "data"],
+                  "properties": {
+                    "code": { "type": "string", "enum": ["SUCCESS"] },
+                    "message": {
+                      "type": "string",
+                      "example": "User reviews retrieved successfully"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": ["reviews", "reviewCount"],
+                      "properties": {
+                        "reviews": {
+                          "type": "array",
+                          "items": { "$ref": "#/components/schemas/Review" }
+                        },
+                        "reviewCount": { "type": "integer", "minimum": 0 }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST — invalid user ID.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewError" }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_SERVER_ERROR — unable to retrieve user reviews.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reviews/{reviewId}": {
+      "put": {
+        "tags": ["Reviews"],
+        "summary": "Update an existing album review",
+        "description": "Replaces both the rating and written review. The supplied userId must match the stored owner. The backend currently relies on the caller to supply their own userId.",
+        "parameters": [
+          {
+            "name": "reviewId",
+            "in": "path",
+            "required": true,
+            "description": "The reviewId returned when the review was created.",
+            "schema": { "type": "integer", "minimum": 1 },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ReviewInput" },
+              "example": {
+                "userId": 1,
+                "rating": 4,
+                "review": "After another listen, I especially liked the production."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Review updated successfully. Submitting identical values also returns the saved review.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["code", "message", "data"],
+                  "properties": {
+                    "code": { "type": "string", "enum": ["SUCCESS"] },
+                    "message": {
+                      "type": "string",
+                      "example": "Review updated successfully"
+                    },
+                    "data": {
+                      "allOf": [
+                        { "$ref": "#/components/schemas/ReviewInput" },
+                        {
+                          "type": "object",
+                          "required": [
+                            "reviewId",
+                            "albumId",
+                            "createdAt",
+                            "updatedAt"
+                          ],
+                          "properties": {
+                            "reviewId": { "type": "integer", "example": 1 },
+                            "albumId": {
+                              "type": "string",
+                              "example": "4E691gbRgo2Zb6ToII2DWO"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "updatedAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST — invalid review ID, user ID, rating, review text, or JSON body.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewError" }
+              }
+            }
+          },
+          "403": {
+            "description": "REVIEW_OWNER_MISMATCH — the supplied user ID differs from the stored owner ID.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewError" }
+              }
+            }
+          },
+          "404": {
+            "description": "REVIEW_NOT_FOUND — the review does not exist.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewError" }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_SERVER_ERROR — unable to update the review.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewError" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Reviews"],
+        "summary": "Delete an album review",
+        "description": "Permanently deletes the review when the supplied userId matches the stored owner. The caller supplies this ID and the backend cannot verify the caller's identity.",
+        "parameters": [
+          {
+            "name": "reviewId",
+            "in": "path",
+            "required": true,
+            "description": "ID of the review to delete.",
+            "schema": { "type": "integer", "minimum": 1 }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "description": "User ID of the review owner.",
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Review deleted successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["code", "message", "data"],
+                  "properties": {
+                    "code": { "type": "string", "enum": ["SUCCESS"] },
+                    "message": {
+                      "type": "string",
+                      "example": "Review deleted successfully"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": ["reviewId"],
+                      "properties": {
+                        "reviewId": { "type": "integer", "minimum": 1 }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST — invalid review ID or missing, repeated, or invalid user ID.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewError" }
+              }
+            }
+          },
+          "403": {
+            "description": "REVIEW_OWNER_MISMATCH — the supplied user ID differs from the stored owner ID.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewError" }
+              }
+            }
+          },
+          "404": {
+            "description": "REVIEW_NOT_FOUND — the review does not exist.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewError" }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_SERVER_ERROR — unable to delete the review.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewError" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Album": {
+        "type": "object",
+        "required": [
+          "albumId",
+          "name",
+          "artists",
+          "imageUrl",
+          "releaseDate",
+          "albumType",
+          "totalTracks",
+          "spotifyUrl"
+        ],
+        "properties": {
+          "albumId": { "type": "string", "description": "Spotify album ID." },
+          "name": { "type": "string", "nullable": true },
+          "artists": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["artistId", "name"],
+              "properties": {
+                "artistId": { "type": "string", "nullable": true },
+                "name": { "type": "string", "nullable": true }
+              }
+            }
+          },
+          "imageUrl": { "type": "string", "format": "uri", "nullable": true },
+          "releaseDate": {
+            "type": "string",
+            "nullable": true,
+            "description": "Spotify release date with year, month or day precision."
+          },
+          "albumType": { "type": "string", "nullable": true },
+          "totalTracks": { "type": "integer", "nullable": true },
+          "spotifyUrl": { "type": "string", "format": "uri", "nullable": true }
+        }
+      },
+
+      "AlbumTrack": {
+        "type": "object",
+        "required": [
+          "trackId",
+          "name",
+          "artists",
+          "trackNumber",
+          "discNumber",
+          "durationMs",
+          "spotifyUrl"
+        ],
+        "properties": {
+          "trackId": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "nullable": true },
+          "artists": {
+            "$ref": "#/components/schemas/Album/properties/artists"
+          },
+          "trackNumber": { "type": "integer", "nullable": true },
+          "discNumber": { "type": "integer", "nullable": true },
+          "durationMs": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Track duration in milliseconds."
+          },
+          "spotifyUrl": { "type": "string", "format": "uri", "nullable": true }
+        }
+      },
+      "AlbumDetails": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Album" },
+          {
+            "type": "object",
+            "required": ["tracks"],
+            "properties": {
+              "tracks": {
+                "type": "array",
+                "description": "Complete tracklist in Spotify order across all discs.",
+                "items": { "$ref": "#/components/schemas/AlbumTrack" }
+              }
+            }
+          }
+        ]
+      },
+      "AlbumError": {
+        "type": "object",
+        "required": ["code", "message", "data"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "ALBUM_NOT_FOUND",
+              "SPOTIFY_RATE_LIMITED",
+              "SPOTIFY_ERROR",
+              "SPOTIFY_UNAVAILABLE"
+            ]
+          },
+          "message": { "type": "string" },
+          "data": { "type": "object", "nullable": true, "enum": [null] }
+        }
+      },
+      "ReviewInput": {
+        "type": "object",
+        "required": ["userId", "rating", "review"],
+        "properties": {
+          "userId": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "ID of an existing MusicJournal user.",
+            "example": 1
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "example": 5
+          },
+          "review": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "Nonblank review text, up to 65,535 UTF-8 bytes after trimming.",
+            "example": "I loved the production on this album."
+          }
+        }
+      },
+      "Review": {
+        "type": "object",
+        "required": [
+          "reviewId",
+          "userId",
+          "displayName",
+          "albumId",
+          "rating",
+          "review",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "reviewId": { "type": "integer", "example": 1 },
+          "userId": { "type": "integer", "example": 1 },
+          "displayName": { "type": "string", "example": "Alex" },
+          "albumId": { "type": "string", "example": "4E691gbRgo2Zb6ToII2DWO" },
+          "rating": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "review": {
+            "type": "string",
+            "example": "I loved the production on this album."
+          },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "ReviewError": {
+        "type": "object",
+        "required": ["code", "message", "data"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "REVIEW_OWNER_MISMATCH",
+              "USER_NOT_FOUND",
+              "REVIEW_NOT_FOUND",
+              "REVIEW_ALREADY_EXISTS",
+              "INTERNAL_SERVER_ERROR"
+            ]
+          },
+          "message": { "type": "string" },
+          "data": { "type": "object", "nullable": true, "enum": [null] }
+        }
+      }
+    }
+  }
+}
