@@ -260,6 +260,99 @@
           }
         }
       }
+    },
+
+    "/api/albums/{albumId}": {
+      "get": {
+        "tags": ["Spotify Integration"],
+        "summary": "Get album details and the complete tracklist",
+        "description": "Retrieves an album from the Taiwan Spotify catalog. MusicJournal fetches all track pages and preserves Spotify's order across discs. This endpoint accepts no query parameters.",
+        "parameters": [
+          {
+            "name": "albumId",
+            "in": "path",
+            "required": true,
+            "description": "The 22-character Spotify album ID. The example is Absolutely by Dijon.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9]{22}$"
+            },
+            "example": "4E691gbRgo2Zb6ToII2DWO"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Album details retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["code", "message", "data"],
+                  "properties": {
+                    "code": { "type": "string", "enum": ["SUCCESS"] },
+                    "message": {
+                      "type": "string",
+                      "example": "Album details retrieved successfully"
+                    },
+                    "data": { "$ref": "#/components/schemas/AlbumDetails" }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST — malformed album ID or unsupported query parameters.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AlbumError" }
+              }
+            }
+          },
+          "404": {
+            "description": "ALBUM_NOT_FOUND — Spotify could not find the album.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AlbumError" },
+                "example": {
+                  "code": "ALBUM_NOT_FOUND",
+                  "message": "Album not found.",
+                  "data": null
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "SPOTIFY_RATE_LIMITED — Spotify rate limit reached.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when supplied by Spotify.",
+                "schema": { "type": "integer", "minimum": 0 }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AlbumError" }
+              }
+            }
+          },
+          "502": {
+            "description": "SPOTIFY_ERROR — Spotify request failed, response was malformed, or the tracklist was incomplete.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AlbumError" }
+              }
+            }
+          },
+          "503": {
+            "description": "SPOTIFY_UNAVAILABLE — Spotify configuration or access failure.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AlbumError" }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -301,6 +394,50 @@
           "spotifyUrl": { "type": "string", "format": "uri", "nullable": true }
         }
       },
+
+      "AlbumTrack": {
+        "type": "object",
+        "required": [
+          "trackId",
+          "name",
+          "artists",
+          "trackNumber",
+          "discNumber",
+          "durationMs",
+          "spotifyUrl"
+        ],
+        "properties": {
+          "trackId": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "nullable": true },
+          "artists": {
+            "$ref": "#/components/schemas/Album/properties/artists"
+          },
+          "trackNumber": { "type": "integer", "nullable": true },
+          "discNumber": { "type": "integer", "nullable": true },
+          "durationMs": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Track duration in milliseconds."
+          },
+          "spotifyUrl": { "type": "string", "format": "uri", "nullable": true }
+        }
+      },
+      "AlbumDetails": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Album" },
+          {
+            "type": "object",
+            "required": ["tracks"],
+            "properties": {
+              "tracks": {
+                "type": "array",
+                "description": "Complete tracklist in Spotify order across all discs.",
+                "items": { "$ref": "#/components/schemas/AlbumTrack" }
+              }
+            }
+          }
+        ]
+      },
       "AlbumSearchError": {
         "type": "object",
         "required": ["code", "message", "data"],
@@ -309,6 +446,7 @@
             "type": "string",
             "enum": [
               "INVALID_REQUEST",
+              "ALBUM_NOT_FOUND",
               "SPOTIFY_RATE_LIMITED",
               "SPOTIFY_ERROR",
               "SPOTIFY_UNAVAILABLE"
