@@ -140,7 +140,7 @@
     "/api/albums/search": {
       "get": {
         "tags": ["Spotify Integration"],
-        "summary": "Search the Taiwan Spotify catalog and return albums",
+        "summary": "Search the global Spotify catalog and return albums",
         "description": "",
         "parameters": [
           {
@@ -270,7 +270,7 @@
       "get": {
         "tags": ["Spotify Integration"],
         "summary": "Get album details and the complete tracklist",
-        "description": "Retrieves an album from the Taiwan Spotify catalog. MusicJournal fetches all track pages and preserves Spotify's order across discs. This endpoint accepts no query parameters.",
+        "description": "Retrieves an album from the global Spotify catalog. MusicJournal fetches all track pages and preserves Spotify's order across discs. This endpoint accepts no query parameters.",
         "parameters": [
           {
             "name": "albumId",

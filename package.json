@@ -2,16 +2,17 @@
   "name": "music-journal-monorepo",
   "version": "1.0.0",
   "private": true,
-  "description": "Integrated MusicJournal frontend (React/Vite/Electron) and backend (Express/MySQL).",
+  "description": "MusicJournal server, web client, Electron client, and Android client.",
   "scripts": {
-    "dev:frontend": "npm --prefix frontend run dev",
-    "build:frontend": "npm --prefix frontend run build",
-    "preview:frontend": "npm --prefix frontend run preview",
-    "electron:dev": "npm --prefix frontend run electron:dev",
-    "electron:start": "npm --prefix frontend run electron:start",
-    "dev:backend": "npm --prefix backend run dev",
-    "start:backend": "npm --prefix backend start",
-    "db:check": "npm --prefix backend run db:check",
-    "install:all": "npm --prefix frontend install && npm --prefix backend install"
+    "dev:web": "npm --prefix web_src/musicjournal-web run dev",
+    "dev:railway": "VITE_PROXY_TARGET=https://musicjournal-production.up.railway.app npm --prefix web_src/musicjournal-web run dev",
+    "build:web": "npm --prefix web_src/musicjournal-web run build",
+    "preview:web": "npm --prefix web_src/musicjournal-web run preview",
+    "start:electron": "npm --prefix electron_src/musicjournal-electron start",
+    "start:electron:railway": "ELECTRON_START_URL=http://127.0.0.1:5173 npm --prefix electron_src/musicjournal-electron start",
+    "dev:server": "npm --prefix server_src/musicjournal-api run dev",
+    "start:server": "npm --prefix server_src/musicjournal-api start",
+    "db:check": "npm --prefix server_src/musicjournal-api run db:check",
+    "install:all": "npm --prefix server_src/musicjournal-api install && npm --prefix web_src/musicjournal-web install && npm --prefix electron_src/musicjournal-electron install"
   }
 }

@@ -1,0 +1,13 @@
+{
+  "name": "musicjournal-electron",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MusicJournal Electron Desktop Client (hybrid local IPC + 127.0.0.1 server)",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^35.2.0"
+  }
+}

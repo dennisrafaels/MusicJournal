@@ -1,10 +1,11 @@
 const { spotifyRequest } = require('../src/integrations/spotify.client');
 
 async function checkSpotify() {
+  const market = process.env.SPOTIFY_MARKET?.trim();
   const result = await spotifyRequest('/search', {
     q: 'Daft Punk',
     type: 'album',
-    market: 'TW',
+    ...(market ? { market } : {}),
     limit: 1,
   });
 

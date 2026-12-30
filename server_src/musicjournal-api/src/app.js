@@ -12,8 +12,12 @@ const reviewRoutes = require('./routes/review.routes');
 
 const app = express();
 
+const allowedOrigins = process.env.FRONTEND_ORIGIN
+  ? process.env.FRONTEND_ORIGIN.split(',').map((origin) => origin.trim()).filter(Boolean)
+  : ['http://127.0.0.1:5173', 'http://localhost:5173', 'http://127.0.0.1:3000'];
+
 app.use('/api', cors({
-  origin: process.env.FRONTEND_ORIGIN || false,
+  origin: allowedOrigins,
 }));
 
 
@@ -27,10 +31,10 @@ app.use('/api', (_req, res) => {
 });
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openapi));
 
-const frontendDist = path.resolve(__dirname, '../../frontend/dist');
+const frontendDist = path.resolve(__dirname, '../../../web_src/musicjournal-web/dist');
 const staticDir = fs.existsSync(frontendDist)
   ? frontendDist
-  : path.resolve(__dirname, '../../web');
+  : path.resolve(__dirname, '../../../web');
 app.use(express.static(staticDir));
 
 module.exports = app;

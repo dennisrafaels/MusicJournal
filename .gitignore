@@ -5,6 +5,9 @@ node_modules/
 *.log
 coverage/
 dist/
+out/
+release/
+.cxx/
 .DS_Store
 Thumbs.db
 .idea/

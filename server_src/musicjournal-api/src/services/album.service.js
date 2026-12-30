@@ -1,5 +1,10 @@
 const { spotifyRequest } = require("../integrations/spotify.client");
 
+function withOptionalMarket(query = {}) {
+  const market = process.env.SPOTIFY_MARKET?.trim();
+  return market ? { ...query, market } : query;
+}
+
 function normalizeArtists(artists) {
   if (!Array.isArray(artists)) return [];
 
@@ -79,11 +84,13 @@ async function getAlbumTracks(albumId, firstPage, totalTracks) {
       throw new Error("Inconsistent Spotify track pagination.");
     }
 
-    page = await spotifyRequest(`/albums/${albumId}/tracks`, {
-      market: "TW",
-      limit: 50,
-      offset: tracks.length,
-    });
+    page = await spotifyRequest(
+      `/albums/${albumId}/tracks`,
+      withOptionalMarket({
+        limit: 50,
+        offset: tracks.length,
+      }),
+    );
   }
 }
 
@@ -91,9 +98,7 @@ async function getAlbumDetails(albumId) {
   let album;
 
   try {
-    album = await spotifyRequest(`/albums/${albumId}`, {
-      market: "TW",
-    });
+    album = await spotifyRequest(`/albums/${albumId}`, withOptionalMarket());
   } catch (error) {
     if (error.status === 404) return null;
     throw error;
@@ -120,13 +125,15 @@ async function getAlbumDetails(albumId) {
 }
 
 async function searchAlbums({ q, type, limit, offset }) {
-  const result = await spotifyRequest("/search", {
-    q: type === "all" ? q : `${type}:${q}`,
-    type: "album",
-    market: "TW",
-    limit,
-    offset,
-  });
+  const result = await spotifyRequest(
+    "/search",
+    withOptionalMarket({
+      q: type === "all" ? q : `${type}:${q}`,
+      type: "album",
+      limit,
+      offset,
+    }),
+  );
 
   const albums = result?.albums?.items;
   if (!Array.isArray(albums)) {
