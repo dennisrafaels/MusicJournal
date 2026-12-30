@@ -32,9 +32,8 @@ app.use('/api', (_req, res) => {
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openapi));
 
 const frontendDist = path.resolve(__dirname, '../../../web_src/musicjournal-web/dist');
-const staticDir = fs.existsSync(frontendDist)
-  ? frontendDist
-  : path.resolve(__dirname, '../../../web');
-app.use(express.static(staticDir));
+if (fs.existsSync(frontendDist)) {
+  app.use(express.static(frontendDist));
+}
 
 module.exports = app;
