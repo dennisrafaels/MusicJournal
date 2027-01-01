@@ -50,7 +50,7 @@ The grading PC already has **Node.js v24** and **Android Studio**. To run everyt
 
 - **MySQL 8.0+** running on `127.0.0.1:3306`
 - **Spotify Developer App credentials** (`SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET`) for searching albums and loading tracklists — you can create a free app at https://developer.spotify.com/dashboard and copy both keys (no Spotify Premium needed)
-- **Android SDK 37** and an **Android Emulator (API 26+)** in Android Studio (the app uses Kotlin 2.3.20, Jetpack Compose, AGP 9.0.1, OkHttp 4.12.0, and Coil 2.7.0)
+- **Android SDK 37** and an **Android Emulator (API 26+)** in Android Studio (the app uses Kotlin 2.3.20, Jetpack Compose, AGP 9.1.1, Gradle 9.3.1, OkHttp 4.12.0, and Coil 2.7.0)
 - **Swagger UI** (`swagger-ui-express`) is already bundled in `server_src/musicjournal-api` and starts automatically at `http://127.0.0.1:3000/api-docs` after `npm run install:all` — no separate install needed
 
 ---
@@ -63,6 +63,13 @@ Create the `musicjournal` database and the two tables (`users` and `reviews`) be
 CREATE DATABASE IF NOT EXISTS musicjournal
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
+
+-- Create the app user and grant access (replace with a strong password matching DB_PASSWORD in .env)
+CREATE USER IF NOT EXISTS 'musicjournal_user'@'127.0.0.1' IDENTIFIED BY '<your_mysql_password>';
+CREATE USER IF NOT EXISTS 'musicjournal_user'@'localhost' IDENTIFIED BY '<your_mysql_password>';
+GRANT ALL PRIVILEGES ON musicjournal.* TO 'musicjournal_user'@'127.0.0.1';
+GRANT ALL PRIVILEGES ON musicjournal.* TO 'musicjournal_user'@'localhost';
+FLUSH PRIVILEGES;
 
 USE musicjournal;
 
