@@ -49,14 +49,15 @@ MusicJournal/
 The grading PC already has **Node.js v24** and **Android Studio**. To run everything locally, you also need:
 
 - **MySQL 8.0+** running on `127.0.0.1:3306`
-- **Spotify Developer App credentials** (`SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET`) for searching albums and loading tracklists
+- **Spotify Developer App credentials** (`SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET`) for searching albums and loading tracklists — you can create a free app at https://developer.spotify.com/dashboard and copy both keys (no Spotify Premium needed)
 - **Android SDK 37** and an **Android Emulator (API 26+)** in Android Studio (the app uses Kotlin 2.3.20, Jetpack Compose, AGP 9.0.1, OkHttp 4.12.0, and Coil 2.7.0)
+- **Swagger UI** (`swagger-ui-express`) is already bundled in `server_src/musicjournal-api` and starts automatically at `http://127.0.0.1:3000/api-docs` after `npm run install:all` — no separate install needed
 
 ---
 
 ## Database Setup (MySQL)
 
-Create the `musicjournal` database and the two tables (`users` and `reviews`) before starting the backend:
+Create the `musicjournal` database and the two tables (`users` and `reviews`) before starting the backend. You can run the SQL below in **MySQL Workbench** or the MySQL CLI (`mysql -u root -p`), then make sure `DB_USER` and `DB_PASSWORD` in `.env` match your local MySQL account (for example `root`).
 
 ```sql
 CREATE DATABASE IF NOT EXISTS musicjournal
@@ -156,6 +157,14 @@ Electron loads `http://127.0.0.1:3000` and keeps local access separate through `
 - The app defaults to `http://10.0.2.2:3000/api`, which points to `127.0.0.1:3000` on your computer.
 - Cleartext HTTP is enabled with `android:usesCleartextTraffic="true"` in `app/src/main/AndroidManifest.xml`.
 - If you need to change the server URL, tap the **gear icon** in the top-right bar of the app.
+
+### Optional: Quick Test Without Local MySQL / Spotify Setup
+
+The steps above run the full stack locally (`127.0.0.1:3000` for Browser/Electron and `10.0.2.2:3000` for Android). If you want to test all three clients right away without setting up local MySQL tables or Spotify API keys first, you can connect to our hosted backend instead:
+
+- **Web client:** run `npm run dev:railway` and open `http://127.0.0.1:5173` (proxies `/api` requests to the hosted server).
+- **Electron client:** in a second terminal, run `npm run start:electron:railway` (loads `http://127.0.0.1:5173`).
+- **Android client:** tap the **gear icon** in the top-right bar and switch to **Railway**.
 
 ---
 
