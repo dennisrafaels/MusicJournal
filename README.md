@@ -10,9 +10,9 @@ Most streaming apps focus on playing the next track rather than giving listeners
 
 ## Presentation Video
 
-[![MusicJournal Presentation Video](docs/video-thumbnail.png)](YOUR_VIDEO_URL_HERE)
+[![MusicJournal Presentation Video](https://img.youtube.com/vi/3QMsg5zzNxw/maxresdefault.jpg)](https://youtu.be/3QMsg5zzNxw)
 
-*(We will update this link and thumbnail image after uploading our presentation video.)*
+Watch on YouTube: https://youtu.be/3QMsg5zzNxw
 
 ---
 
@@ -37,7 +37,7 @@ MusicJournal/
 │   └── MusicJournal/           # Android client (Kotlin + Jetpack Compose)
 ├── docs/
 │   ├── SPECIFICATIONS.md       # Technical requirements, DB schema, and API docs
-│   └── <presentation-slides>   # Pitch slides (PDF or PPTX)
+│   └── MusicJournal-Presentation.pptx  # Pitch slides
 ├── package.json                # Helper scripts for running the Node projects
 └── .gitignore                  # Excludes node_modules/, dist/, build/, .gradle/, .env, *.apk
 ```
